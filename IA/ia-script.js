@@ -1195,7 +1195,8 @@ function criarHtmlSeguro(texto) {
     try {
       const url = new URL(img.getAttribute('src'));
       permitted = url.protocol === 'https:' && !url.username && !url.password &&
-        ((url.hostname === 'covers.openlibrary.org' && /^\/b\/id\/\d+-M\.jpg$/.test(url.pathname)) ||
+        ((url.hostname === 'covers.openlibrary.org' && /^\/b\/(?:id\/\d+|olid\/OL\d+M)-M\.jpg$/.test(url.pathname)) ||
+         (url.hostname === 'eloquentjavascript.net' && url.pathname === '/img/cover.jpg') ||
          (url.hostname === 'upload.wikimedia.org' && url.pathname.startsWith('/wikipedia/commons/')));
     } catch {}
     if (!permitted) { img.remove(); return; }
@@ -1208,6 +1209,12 @@ function criarHtmlSeguro(texto) {
   });
   template.content.querySelectorAll('a').forEach(link => {
     link.setAttribute('rel', 'noopener noreferrer');
+    if (/^https?:\/\//i.test(link.getAttribute('href') || '')) {
+      link.classList.add('reference-link');
+      link.setAttribute('target', '_blank');
+      const clean = link.textContent.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').trim();
+      if (!link.querySelector('img')) link.textContent = /^https?:\/\//i.test(clean) ? 'Ver fonte' : clean || 'Ver fonte';
+    }
   });
   return template.innerHTML;
 }
@@ -1530,7 +1537,9 @@ chatForm.addEventListener(
           pergunta,
           historicoDaConversa, files, projectContext, text => {
             if (!memoria.atual(contextoEnvio)) return;
-            mensagemDeAnalise.querySelector(".message-body").textContent=text;
+            const body=mensagemDeAnalise.querySelector(".message-body");
+            const html=criarHtmlSeguro(text);
+            if(html!==null)body.innerHTML=html;else body.textContent=text;
             rolarChatParaFinal();
           }
         );

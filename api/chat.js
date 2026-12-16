@@ -408,7 +408,8 @@ export default async function handler(req,res){
     if(needsResearch(data.question,data.history)){
       const answer=await researchAnswer({question:data.question,history:data.history,files:data.files,project:data.project,signal:controller.signal,
         instructions:PROMPT_DO_SISTEMA+quantumInstructions,
-        onStatus:text=>{if(data.stream)emit({type:'status',text});}});
+        onStatus:text=>{if(data.stream)emit({type:'status',text});},
+        onAnswer:async text=>{if(data.stream){if(await moderate(text,controller.signal))throw new Error('Não foi possível exibir esta resposta. Tente reformular a pergunta.');emit({type:'delta',text});}}});
       if(await moderate(answer,controller.signal))throw new Error('Não foi possível exibir esta resposta. Tente reformular a pergunta.');
       finish(answer);return;
     }

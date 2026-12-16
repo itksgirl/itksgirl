@@ -1811,3 +1811,8 @@ svg{
 
 /* Existing-source illustrations inside answers; preserve the chat layout. */
 .message-body .research-image{display:block;max-width:min(100%,480px);max-height:320px;width:auto;height:auto;object-fit:contain;border-radius:16px;margin:14px 0;}
+
+.message-body a.reference-link{display:inline-block;max-width:100%;padding:4px 10px;margin:3px 2px;border:1px solid var(--border);border-radius:9px;background:var(--surface,#f5f2f5);color:var(--text);font-size:.88em;font-weight:600;line-height:1.5;text-decoration:none;overflow-wrap:anywhere;vertical-align:baseline;}
+.message-body a.reference-link:hover{border-color:currentColor;text-decoration:underline;text-underline-offset:3px;}
+.message-body a.reference-link:focus-visible{outline:2px solid currentColor;outline-offset:3px;}
+.message-body .research-image[hidden]{display:none;}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {needsResearch, safeURL, citedText, findVisuals, researchAnswer} from '../lib/research.js';
+import {needsResearch, safeURL, citedText, findVisuals, researchAnswer, extractMedia} from '../lib/research.js';
 import handler from '../api/chat.js';
 const json=x=>new Response(JSON.stringify(x),{headers:{'Content-Type':'application/json'}});
 const message=text=>({type:'message',role:'assistant',content:[{type:'output_text',text,annotations:[]}]});
@@ -17,9 +17,9 @@ test('citations become inline clickable links; unsafe citation URLs are ignored'
   assert.equal(safeURL('https://user:secret@example.org'),null);
 });
 test('catalog supplies real IDs, not model-created image URLs or free PDF claims',async()=>{
-  const result=await findVisuals('book','Eloquent JavaScript',{fetcher:async url=>{
+  const result=await findVisuals('book','Python Crash Course',{fetcher:async url=>{
     assert.equal(url.hostname,'openlibrary.org');
-    return json({docs:[{key:'/works/OL123W',title:'Eloquent JavaScript',cover_i:123},{key:'https://evil.test',title:'Bad',cover_i:1}]});
+    return json({docs:[{key:'/works/OL123W',title:'Python Crash Course',cover_i:123},{key:'https://evil.test',title:'Bad',cover_i:1}]});
   }});
   assert.equal(result.length,1);assert.match(result[0].image,/covers.openlibrary.org\/b\/id\/123-M.jpg/);
   assert.match(result[0].note,/não confirma PDF/);
@@ -29,19 +29,34 @@ test('history images require allowed host, raster type and licensing credit',asy
   const result=await findVisuals('history','Egypt',{fetcher:async()=>json({query:{pages:{1:{title:'File:Photo.jpg',imageinfo:[base]},2:{title:'File:Wrong.jpg',imageinfo:[{...base,thumburl:'https://evil.test/a.jpg'}]}}}})});
   assert.equal(result.length,1);assert.match(result[0].credit,/Photographer/);assert.doesNotMatch(result[0].credit,/<a>/);
 });
-test('research preserves search citations, bounded media tools and source below image',async()=>{
+test('book recommendation fetches cover automatically with one model call',async()=>{
   let rounds=0;
   const fetcher=async(url,opts)=>{
-    if(String(url).includes('openlibrary.org'))return json({docs:[{key:'/works/OL123W',title:'Eloquent JavaScript',cover_i:123}]});
-    const body=JSON.parse(opts.body);assert.equal(body.store,false);assert.equal(body.model,'gpt-6.1-terra');
-    rounds++;
-    if(rounds===1){assert.equal(body.tool_choice.type,'web_search');return json({status:'completed',output:[{type:'web_search_call',id:'search1'},message('Veja o site oficial.')]});}
-    if(rounds===2)return json({status:'completed',output:[{type:'function_call',call_id:'c1',name:'find_visuals',arguments:JSON.stringify({kind:'book',query:'Eloquent JavaScript'})}]});
-    assert.ok(body.input.some(i=>i.type==='function_call_output'));
-    return json({status:'completed',output:[message('[Livro oficial](https://eloquentjavascript.net/)')]});
+    const body=JSON.parse(opts.body);assert.equal(body.store,false);assert.equal(body.max_tool_calls,2);assert.equal(body.reasoning.effort,'none');
+    rounds++;assert.equal(body.tool_choice.type,'web_search');
+    return json({status:'completed',output:[{type:'web_search_call'},message('[Ler gratuitamente](https://eloquentjavascript.net/)\n<!--ITKS_MEDIA [{"kind":"book","query":"Eloquent JavaScript","url":"https://eloquentjavascript.net/"}] -->')]});
   };
   const text=await researchAnswer({question:'Qual livro de JavaScript?',instructions:''},{fetcher,env:{OPENAI_API_KEY:'test'}});
-  assert.equal(rounds,3);assert.match(text,/!\[Eloquent JavaScript\]/);assert.ok(text.indexOf('Ver imagem e fonte')>text.indexOf('!['));
+  assert.equal(rounds,1);assert.match(text,/!\[Eloquent JavaScript\]/);assert.ok(text.indexOf('Fonte da capa')>text.indexOf('!['));assert.doesNotMatch(text,/ITKS_MEDIA|imagem adequada/);
+});
+test('public metadata stripped even when malformed; only bounded typed requests accepted',()=>{
+  const parsed=extractMedia('Resposta<!--ITKS_MEDIA [{"kind":"book","query":"Python"},{"kind":"other","query":"x"}] -->');
+  assert.equal(parsed.answer,'Resposta');assert.equal(parsed.media.length,1);
+  assert.equal(extractMedia('Resposta<!--ITKS_MEDIA broken -->').answer,'Resposta');
+  assert.equal(extractMedia('Resposta<!--ITKS_MEDIA unfinished').answer,'Resposta');
+});
+test('text is delivered before slow cover catalog and catalog failure keeps answer',async()=>{
+  let release;let delivered=false;
+  const fetcher=async(url)=>{
+    if(String(url).includes('openlibrary.org'))return new Promise((resolve,reject)=>{release=()=>reject(new Error('Catalog failed'));});
+    return json({status:'completed',output:[{type:'web_search_call'},message('Resposta útil.<!--ITKS_MEDIA [{"kind":"book","query":"Uncached Book Test"}] -->')]});
+  };
+  const text=await researchAnswer({question:'Indique um livro',instructions:'',onAnswer:async answer=>{assert.equal(answer,'Resposta útil.');delivered=true;release();}},{fetcher,env:{OPENAI_API_KEY:'test'}});
+  assert.ok(delivered);assert.equal(text,'Resposta útil.');
+});
+test('cover search rejects unrelated title and can use verified edition identifier',async()=>{
+  const found=await findVisuals('book','Python Crash Course',{fetcher:async()=>json({docs:[{key:'/works/OL99W',title:'Gardening',cover_i:1},{key:'/works/OL123W',title:'Python Crash Course',cover_edition_key:'OL123M'}]})});
+  assert.equal(found.length,1);assert.match(found[0].image,/olid\/OL123M/);
 });
 test('upstream error is generic and does not leak provider credentials',async()=>{
   await assert.rejects(researchAnswer({question:'PDF',instructions:''},{env:{OPENAI_API_KEY:'test-secret'},fetcher:async()=>new Response('test-secret',{status:403})}),/pesquisa está indisponível/);
