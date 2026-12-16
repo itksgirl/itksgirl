@@ -1808,3 +1808,6 @@ svg{
 .social-login .field-hint { margin-top:2px; }
 .social-divider { display:flex; align-items:center; gap:12px; color:var(--text-secondary); font-size:11px; margin:20px 0 0; }
 .social-divider::before,.social-divider::after { content:""; flex:1; height:1px; background:var(--border); }
+
+/* Existing-source illustrations inside answers; preserve the chat layout. */
+.message-body .research-image{display:block;max-width:min(100%,480px);max-height:320px;width:auto;height:auto;object-fit:contain;border-radius:16px;margin:14px 0;}

@@ -1158,13 +1158,12 @@ function criarHtmlSeguro(texto) {
     breaks: true
   });
 
-  return window.DOMPurify.sanitize(htmlGerado, {
+  const limpo = window.DOMPurify.sanitize(htmlGerado, {
     USE_PROFILES: {
       html: true
     },
 
     FORBID_TAGS: [
-      "img",
       "script",
       "style",
       "iframe",
@@ -1189,9 +1188,34 @@ function criarHtmlSeguro(texto) {
       "onload"
     ]
   });
+  const template = document.createElement('template');
+  template.innerHTML = limpo;
+  template.content.querySelectorAll('img').forEach(img => {
+    let permitted = false;
+    try {
+      const url = new URL(img.getAttribute('src'));
+      permitted = url.protocol === 'https:' && !url.username && !url.password &&
+        ((url.hostname === 'covers.openlibrary.org' && /^\/b\/id\/\d+-M\.jpg$/.test(url.pathname)) ||
+         (url.hostname === 'upload.wikimedia.org' && url.pathname.startsWith('/wikipedia/commons/')));
+    } catch {}
+    if (!permitted) { img.remove(); return; }
+    const src = img.getAttribute('src'), alt = img.getAttribute('alt') || 'Imagem da fonte';
+    for (const attr of [...img.attributes]) img.removeAttribute(attr.name);
+    img.setAttribute('src', src); img.setAttribute('alt', alt);
+    img.setAttribute('loading', 'lazy'); img.setAttribute('decoding', 'async');
+    img.setAttribute('referrerpolicy', 'no-referrer');
+    img.className = 'research-image';
+  });
+  template.content.querySelectorAll('a').forEach(link => {
+    link.setAttribute('rel', 'noopener noreferrer');
+  });
+  return template.innerHTML;
 }
 
 function destacarBlocosDeCodigo(elemento) {
+  elemento.querySelectorAll('img.research-image').forEach(img => {
+    img.addEventListener('error', () => { img.hidden = true; }, { once: true });
+  });
   const highlightDisponivel =
     typeof window.hljs !== "undefined" &&
     typeof window.hljs.highlightElement ===
