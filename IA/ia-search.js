@@ -1,0 +1,13 @@
+import {resources,starters} from './ia-resources.js';
+const dialog=document.createElement('dialog');dialog.className='account-dialog ai-search-dialog';dialog.setAttribute('aria-labelledby','ai-search-title');
+dialog.innerHTML='<button type="button" class="studio-button" data-close>Fechar</button><h2 id="ai-search-title">Pesquisar na ITKs AI</h2><label for="ai-search-input">Áreas, livros e exemplos de código</label><input id="ai-search-input" type="search" placeholder="O que você quer encontrar?" autocomplete="off"><p class="studio-meta">Pesquisa na biblioteca e nas áreas da IA. Não pesquisa suas conversas nem a internet.</p><p role="status" data-count></p><div data-results></div>';
+document.body.append(dialog);
+const input=dialog.querySelector('input'),results=dialog.querySelector('[data-results]'),count=dialog.querySelector('[data-count]');
+const sections=[['Conversas','conversas'],['Projetos','projetos'],['Códigos','codigos'],['Aprender','aprender'],['Livros','livros'],['Favoritos','favoritos'],['Design','design'],['Conteúdos · Ciência e tecnologia','conteudos']];
+const entries=[...sections.map(([title,route])=>({title,route,detail:'Área da IA'})),...resources.map(r=>({title:r.title,route:'livros',detail:[r.author,r.topic,r.description].filter(Boolean).join(' · ')})),...starters.map(s=>({title:s.title,route:'codigos',detail:s.filename}))];
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function render(){const q=norm(input.value.trim());const matches=entries.filter(e=>norm(e.title+' '+e.detail).includes(q));results.replaceChildren();count.textContent=matches.length?matches.length+' resultados':'Nenhum resultado. Tente outro termo.';for(const e of matches.slice(0,30)){const a=document.createElement('a');a.className='ai-search-result';a.href='#'+e.route;const title=document.createElement('strong');title.textContent=e.title;const detail=document.createElement('span');detail.textContent=e.detail;a.append(title,detail);a.addEventListener('click',()=>dialog.close());results.append(a);}}
+input.addEventListener('input',render);dialog.querySelector('[data-close]').onclick=()=>dialog.close();
+dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+document.querySelectorAll('[data-ai-search]').forEach(button=>button.addEventListener('click',()=>{render();dialog.showModal();input.focus();}));
+document.querySelectorAll('[data-ai-settings]').forEach(button=>button.addEventListener('click',()=>document.getElementById('settings-button').click()));

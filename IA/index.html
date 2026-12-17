@@ -51,6 +51,9 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./ia-install.css">
 <script src="./ia-install.js" defer></script>
+<link rel="stylesheet" href="./ia-ambient.css">
+<script src="./ia-ambient.js" defer></script>
+<script type="module" src="./ia-search.js"></script>
 </head>
 
 <body>
@@ -192,7 +195,9 @@
           <span>Favoritos</span>
         </a>
 
-      </nav>
+      <button type="button" class="glass-search-pill sidebar-search" data-ai-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Pesquisar</span></button>
+
+</nav>
 
       <section
         class="conversation-history"
@@ -394,6 +399,9 @@
         </a>
 
         <div class="header-right">
+<button type="button" class="glass-orb" data-ai-settings aria-label="Configurações" title="Configurações"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 3-.7 2.2-2 .9-2.1-.5-1.5 2.6 1.5 1.7-.2 2.2-1.5 1.7L4 16.4l2.2-.4 1.8 1.3.6 2.2h3l.8-2.1 2-.9 2.1.5 1.5-2.6-1.5-1.7.2-2.2 1.5-1.7-1.5-2.6-2.2.4-1.8-1.3L12 3Z"/><circle cx="10.5" cy="11.2" r="3"/></svg></button>
+
+
 
           <button
             type="button"
@@ -423,6 +431,7 @@
       <main class="ai-main">
 
         <section class="intro-section">
+
 
           <p class="intro-label">
             ASSISTENTE DE PROGRAMAÇÃO
