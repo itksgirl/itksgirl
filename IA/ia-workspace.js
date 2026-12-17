@@ -37,7 +37,6 @@ export function createWorkspace({supabase,notify,ask,openLogin,closeSidebar,getC
   const views=['conversas','projetos','codigos','aprender','favoritos','design','conteudos','livros'];
   links.forEach((a,i)=>{ a.href='#'+views[i]; a.addEventListener('click',e=>{e.preventDefault(); navigate(views[i]);}); });
   links[3].after(links[7]);
-  const searchShortcut=menu.querySelector('[data-ai-search]');if(searchShortcut)links[6].after(searchShortcut);
   const banner=el('div','','project-context'); banner.hidden=true; document.querySelector('.chat-card').before(banner);
   const refreshBanner=()=>{const p=items.find(x=>x.id===selectedProject);banner.replaceChildren();banner.hidden=!p;if(p){banner.append(el('span','Projeto: '+p.title),button('Desvincular',()=>{selectedProject=null;refreshBanner();}));}};
   function navigate(next) {

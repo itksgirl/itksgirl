@@ -2,13 +2,16 @@ const button=document.getElementById('install-ai');
 const standalone=window.matchMedia('(display-mode: standalone)');
 let deferred=null,dialog=null;
 function installed(){return standalone.matches||navigator.standalone===true;}
-function update(){button.hidden=installed();}
+const desktop=window.matchMedia('(min-width: 900px) and (any-pointer: fine)');
+function canInstall(){return desktop.matches && !navigator.userAgentData?.mobile && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && !(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1) && !installed();}
+function update(){button.hidden=!canInstall();}
+desktop.addEventListener('change',update);
 update();standalone.addEventListener('change',update);
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferred=event;});
 window.addEventListener('appinstalled',()=>{deferred=null;button.hidden=true;dialog?.close();});
 if('serviceWorker' in navigator){navigator.serviceWorker.register('/IA/ia-sw.js',{scope:'/IA/'}).catch(()=>{/* The manual browser installation path remains available. */});}
 button.addEventListener('click',()=>{
-  if(dialog?.open)return;
+  if(!canInstall()||dialog?.open)return;
   dialog=document.createElement('dialog');dialog.className='ai-install-dialog';dialog.setAttribute('aria-labelledby','install-title');
   const heading=document.createElement('h2');heading.id='install-title';heading.textContent='Instalar a ITKs AI';
   const description=document.createElement('p');description.textContent='Tenha a ITKs AI em uma janela própria, com ícone no computador. A instalação é feita pelo navegador e o chat precisa de internet.';

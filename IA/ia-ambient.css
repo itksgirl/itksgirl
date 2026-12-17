@@ -47,3 +47,9 @@
 
 .sidebar-menu .sidebar-search{width:calc(100% - 8px);margin:8px 4px;justify-content:flex-start;padding-inline:18px;min-height:44px}
 
+
+.sidebar-footer>.sidebar-search{width:100%;justify-content:flex-start;margin:0 0 12px;padding-inline:16px;min-height:44px}.account-dialog #install-ai{margin-top:20px;width:100%}@media(max-width:899px),(pointer:coarse){#install-ai{display:none!important}}
+
+.sidebar-logo-mark{overflow:hidden;border-radius:10px;background:#fff;border:1px solid #eee7eb;box-shadow:0 3px 12px #49334a0a}.sidebar-logo-mark img{display:block;width:100%;height:100%;object-fit:contain;padding:2px}
+
+.auth-brand-mark{background:#fff;border:1px solid #eee7eb;border-radius:10px;overflow:hidden}.auth-brand-mark img{width:100%;height:100%;object-fit:contain;padding:2px}

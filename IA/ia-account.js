@@ -8,7 +8,9 @@ export function createAccount({supabase,notify,closeSidebar}) {
   function apply(){document.documentElement.dataset.chatFont=prefs.font;document.documentElement.dataset.enterSend=String(prefs.enter);}
   function persist(){apply();try{localStorage.setItem(key(),JSON.stringify(prefs));}catch{notify('A preferência foi aplicada, mas não pôde ser salva neste navegador.','error');}}
   function field(label,input){const wrap=node('label',label);wrap.append(input);dialog.append(wrap);}
-  function open(title){closeSidebar();document.getElementById('account-menu').hidden=true;document.getElementById('account-menu-button').setAttribute('aria-expanded','false');dialog.replaceChildren();const h=node('h2',title);h.id='account-dialog-title';dialog.setAttribute('aria-labelledby',h.id);const close=node('button','Fechar');close.type='button';close.className='studio-button';close.onclick=()=>dialog.close();dialog.append(close,h);dialog.showModal();}
+  function parkInstall(){const install=document.getElementById('install-ai');if(install)document.getElementById('install-parking').append(install);}
+  dialog.addEventListener('close',parkInstall);
+  function open(title){parkInstall();closeSidebar();document.getElementById('account-menu').hidden=true;document.getElementById('account-menu-button').setAttribute('aria-expanded','false');dialog.replaceChildren();const h=node('h2',title);h.id='account-dialog-title';dialog.setAttribute('aria-labelledby',h.id);const close=node('button','Fechar');close.type='button';close.className='studio-button';close.onclick=()=>dialog.close();dialog.append(close,h);dialog.showModal();}
   dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
   document.getElementById('profile-button').addEventListener('click',()=>{
     if(!user)return;open('Minha conta');const owner=user.id;
@@ -23,6 +25,7 @@ export function createAccount({supabase,notify,closeSidebar}) {
     const font=document.createElement('select');for(const [value,label] of [['normal','Normal'],['large','Maior']]){const opt=node('option',label);opt.value=value;font.append(opt);}font.value=prefs.font;field('Tamanho do texto da conversa',font);font.onchange=()=>{prefs.font=font.value;persist();};
     const enter=document.createElement('input');enter.type='checkbox';enter.checked=prefs.enter;field('Enviar com Enter (Shift + Enter quebra a linha)',enter);enter.onchange=()=>{prefs.enter=enter.checked;persist();};
     const reset=node('button','Restaurar preferências');reset.className='studio-button';reset.onclick=()=>{prefs={...defaults};font.value=prefs.font;enter.checked=prefs.enter;persist();};dialog.append(reset);
+    const install=document.getElementById('install-ai');if(install)dialog.append(install);
   });
   return {setUser(next){if(user?.id!==next?.id&&dialog.open)dialog.close();user=next;prefs={...defaults};try{const saved=JSON.parse(localStorage.getItem(key())||'{}');prefs.font=saved.font==='large'?'large':'normal';prefs.enter=saved.enter!==false;}catch{}apply();}};
 }
