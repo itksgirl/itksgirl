@@ -1,4 +1,10 @@
 import { supabase } from "./supabase-config.js";
+import { safeReturn, loginRedirect } from "../auth-return.js";
+function finishSharedLogin(user) {
+ const url = new URL(location.href);
+ const target = safeReturn(url.searchParams.get("returnTo"), url.origin);
+ if (url.searchParams.get("login") === "1" && user && !user.is_anonymous && target) location.replace(target);
+}
 import { criarHistorico } from "./ia-history.js";
 import { createWorkspace } from "./ia-workspace.js";
 import { createTrial } from "./ia-trial.js";
@@ -198,7 +204,7 @@ socialButtons.forEach(button => {
     button.setAttribute("aria-busy", "true");
     label.textContent = "Abrindo " + socialNames[provider] + "...";
     try {
-      const options = { redirectTo: window.location.origin + window.location.pathname };
+      const options = { redirectTo: loginRedirect(window.location.href) };
       if (provider === "azure") options.scopes = "email";
       const { error } = await supabase.auth.signInWithOAuth({ provider, options });
       if (error) throw error;
@@ -868,7 +874,7 @@ registerForm?.addEventListener(
 
     try {
       const redirectTo =
-        window.location.origin + window.location.pathname + "?confirmado=1";
+        loginRedirect(window.location.href) + (loginRedirect(window.location.href).includes("?") ? "&" : "?") + "confirmado=1";
 
       const { data, error } =
         await supabase.auth.signUp({
@@ -1072,6 +1078,7 @@ async function carregarSessaoInicial() {
 
 supabase.auth.onAuthStateChange(
   (_event, session) => {
+    if (_event === "SIGNED_IN") finishSharedLogin(session?.user);
     atualizarInterfaceAutenticacao(
       session?.user || null
     );
@@ -1619,6 +1626,7 @@ document.addEventListener(
 
 atualizarBotaoEnviar();
 carregarSessaoInicial().then(()=>{
+ if(new URLSearchParams(location.search).get("login")==="1"){if(usuarioAtual)finishSharedLogin(usuarioAtual);else abrirModalAutenticacao();}
  const url=new URL(window.location.href);const question=url.searchParams.get('pergunta');
  if(question?.trim()){workspace.navigate('conversas');userInput.value=question.trim().slice(0,1000);atualizarBotaoEnviar();userInput.focus();url.searchParams.delete('pergunta');url.hash='conversas';history.replaceState(null,'',url.pathname+url.search+url.hash);}
 });

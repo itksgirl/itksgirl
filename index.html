@@ -134,6 +134,7 @@
     defer
   ></script>
 <link rel="stylesheet" href="/site-polish.css">
+<link rel="stylesheet" href="/site-account.css">
 </head>
 
 <body class="modern-body">
@@ -164,7 +165,7 @@
       it ks girl
     </a>
 
-    <div class="header-icons">
+    <div class="header-icons"><a class="site-account-trigger" data-site-account href="/IA/?login=1" aria-label="Entrar ou criar conta" title="Minha conta"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></a>
       <button type="button" class="home-search-trigger" aria-label="Pesquisar programação" aria-controls="home-search" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
 
       <a
@@ -360,35 +361,25 @@
       class="footer-links"
       aria-label="Links institucionais"
     >
-      <a href="/termos/">
+      <a class="footer-cookie-button" href="/termos/">
         Termos
       </a>
 
-      <span aria-hidden="true">•</span>
-
-      <a href="/privacidade/">
+      <a class="footer-cookie-button" href="/privacidade/">
         Privacidade
       </a>
 
-      <span aria-hidden="true">•</span>
-
-      <a href="/seguranca/">
+      <a class="footer-cookie-button" href="/seguranca/">
         Segurança
       </a>
 
-      <span aria-hidden="true">•</span>
-
-      <a href="/status/">
+      <a class="footer-cookie-button" href="/status/">
         Status
       </a>
 
-      <span aria-hidden="true">•</span>
-
-      <a href="/contato/">
+      <a class="footer-cookie-button" href="/contato/">
         Contato
       </a>
-
-      <span aria-hidden="true">•</span>
 
       <button
         id="gerenciar-cookies"
@@ -539,7 +530,10 @@ document.getElementById('home-search-form').addEventListener('submit',e=>{e.prev
  document.querySelectorAll('.topic-card-link,.large-link').forEach(card=>observer.observe(card));
 })();
 </script>
+<nav aria-label="Contato e suporte" style="text-align:center;padding:20px;font-size:12px"><a href="mailto:contact@itksgirl.com">Contato</a> · <a href="mailto:support@itksgirl.com">Suporte</a></nav>
 <script src="/ai-invite.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module" src="/site-account.js"></script>
 </body>
 </html>
 

@@ -28,3 +28,39 @@
 .video-frame{border-radius:28px;overflow:hidden}
 .brand-art{border-radius:28px;overflow:hidden}
 .brand-art img{border-radius:20px}
+/* Loja em preparação e arquivo acessível pelo menu lateral. */
+[data-page][hidden]{display:none!important}
+.store-header{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;min-height:82px}
+.store-header .menu-toggle{display:inline-flex;align-items:center;justify-content:center;justify-self:start;width:46px;height:46px;padding:10px;border:1px solid var(--line);background:transparent}
+.store-header .menu-toggle .ks-icon{width:23px;height:23px}
+.store-wordmark{font-size:23px;letter-spacing:-1px}
+.header-edition{justify-self:end;font-size:9px;letter-spacing:.16em;font-weight:600}
+.side-menu{position:fixed;inset:0 auto 0 0;margin:0;width:min(370px,88vw);height:100dvh;max-height:100dvh;max-width:none;padding:28px;background:var(--olive-deep);border:0;border-right:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain}
+.side-menu::backdrop{background:rgba(17,27,34,.55)}
+.drawer-top{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:700;letter-spacing:-.03em;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.menu-close{display:grid;place-items:center;min-width:44px;height:44px;background:transparent;border:1px solid var(--line)}
+.side-menu nav{display:flex;flex-direction:column;margin:18px 0}
+.side-menu nav a{display:flex;align-items:center;justify-content:space-between;padding:12px 8px;text-decoration:none;font-size:15px;border-bottom:1px solid #ffffff15}
+.side-menu nav a:hover,.side-menu nav a[aria-current=page]{background:#ffffff12}
+.side-menu nav a[aria-current=page]{border-left:3px solid var(--yellow);padding-left:12px}
+.side-menu .drawer-shop{font-size:20px;font-weight:600;padding-block:16px}
+.drawer-shop span{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--yellow)}
+.side-menu .drawer-label{margin:28px 8px 10px;color:var(--yellow);font-size:9px}
+.drawer-bottom{display:flex;align-items:center;justify-content:space-between;gap:15px;border-top:1px solid var(--line);padding-top:24px;margin-top:24px;font-size:11px}
+.drawer-bottom button,.store-footer button{border:0;background:none;padding:8px 0;font:inherit;text-decoration:underline;text-underline-offset:4px}
+.storefront{min-height:calc(100svh - 165px);display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:70px;padding-block:58px}
+.store-copy>.eyebrow{margin-bottom:25px;font-size:9px}
+.store-copy h1{font-size:clamp(66px,8vw,116px);line-height:.97;font-weight:700;letter-spacing:-.075em}
+.store-copy h1 span{color:var(--yellow)}
+.store-announcement{display:flex;align-items:center;gap:14px;margin:30px 0 14px}
+.collection-line{width:34px;height:2px;background:var(--yellow)}
+.store-announcement .eyebrow{font-size:10px}
+.store-description{font-size:14px;line-height:1.9;max-width:390px;margin-bottom:26px}
+.store-brand-link{display:table;margin-top:22px}
+.store-art-frame{padding:34px;background:var(--olive);border-radius:28px;aspect-ratio:1;display:grid;place-items:center}
+.store-art img{width:100%;height:100%;max-height:430px;object-fit:contain;border-radius:20px}
+.store-art figcaption{display:flex;justify-content:space-between;gap:12px;margin-top:18px;font-size:8px;font-weight:600;letter-spacing:.08em}
+.store-footer{border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:20px;padding-block:22px;font-size:9px}
+[data-page]:not([hidden]){scroll-margin-top:95px}
+@media(max-width:900px){.storefront{gap:35px}.store-art-frame{padding:22px}.store-copy h1{font-size:clamp(60px,9vw,84px)}}
+@media(max-width:600px){.store-header{grid-template-columns:44px 1fr 24px;min-height:72px;padding:12px 18px;gap:10px}.store-wordmark{font-size:clamp(16px,4.5vw,23px);justify-self:center;letter-spacing:-.7px}.header-edition{display:none}.store-header .menu-toggle{width:42px;height:42px}.storefront{grid-template-columns:1fr;gap:36px;padding-block:36px 30px;min-height:auto}.store-copy h1{font-size:clamp(70px,18vw,100px)}.store-copy>.eyebrow{margin-bottom:20px}.store-description{font-size:13px}.store-announcement{margin-top:24px}.store-art{width:100%;max-width:450px;margin-inline:auto}.store-art-frame{padding:26px}.store-art figcaption{font-size:7px}.store-footer{font-size:8px;gap:12px}.side-menu{padding:20px}.drawer-top{padding-bottom:20px}}
