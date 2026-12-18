@@ -1,3 +1,4 @@
+import { responseFeedback } from './ia-feedback.js';
 import { createAccount } from './ia-account.js';
 import { tracks, resources, projectIdeas, starters } from './ia-resources.js';
 
@@ -135,7 +136,7 @@ export function createWorkspace({supabase,notify,ask,openLogin,closeSidebar,getC
   function decorate(message,text){
     if(!message.classList.contains('ai-message')||message.classList.contains('loading-message'))return;
     const actions=group(button('Copiar resposta',()=>copy(text)),favButton({type:'answer',content:text,conversation:getConversation()},text.slice(0,100)||'Resposta salva'));
-    message.querySelector('.message-content')?.append(actions);
+    message.querySelector('.message-content')?.append(actions,responseFeedback(text));
     message.querySelectorAll('pre code').forEach((block,i)=>{const language=[...block.classList].find(c=>c.startsWith('language-'))?.slice(9)||'text';const code=block.textContent;const preceding=block.parentElement.previousElementSibling?.textContent||'';const hinted=preceding.match(/(?:^|\s)([\w.-]+\.(?:html|css|js|ts|py|java|json|sql|md|txt|c|cpp|cs))\b/)?.[1];const name=hinted||(language==='java'?((code.match(/public\s+class\s+(\w+)/)?.[1]||'Main')+'.java'):filenameFor(language,i+1));const toolbar=group(el('span',name,'studio-meta'),button('Copiar',()=>copy(code)),button('Baixar',()=>downloadFile(name,code)),button('Salvar código',async e=>{const b=e.currentTarget;b.disabled=true;try{if(await save('snippet',name,{filename:name,language,content:code})){notify('Salvo em Códigos.','success');b.textContent='Salvo';}}finally{b.disabled=false;}}));toolbar.classList.add('code-toolbar');block.parentElement.before(toolbar);});
   }
 
